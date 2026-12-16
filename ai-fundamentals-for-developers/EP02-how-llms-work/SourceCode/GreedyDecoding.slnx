@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CaseA/GreedyDecoding.CaseA.csproj" />
+  <Project Path="CaseB/GreedyDecoding.CaseB.csproj" />
+  <Project Path="Tests/GreedyDecoding.Tests.csproj" />
+</Solution>

@@ -1,0 +1,455 @@
+1
+00:00:00,000 --> 00:00:04,040
+Have you ever wondered how ChatGPT writes a complete
+answer,
+
+2
+00:00:04,214 --> 00:00:07,454
+word by word? And why does it sometimes sound
+confident,
+
+3
+00:00:07,628 --> 00:00:08,951
+even when the answer is wrong?
+
+4
+00:00:09,500 --> 00:00:11,462
+Welcome to Dev Compass.
+
+5
+00:00:11,636 --> 00:00:15,769
+I'm Salma, the virtual personal assistant for Dev
+Compass.
+
+6
+00:00:16,662 --> 00:00:19,309
+In episode two of AI for Developers,
+
+7
+00:00:19,367 --> 00:00:23,442
+we will explore how large language models work
+internally.
+
+8
+00:00:24,293 --> 00:00:27,567
+LLM stands for Large Language Model.
+
+9
+00:00:27,741 --> 00:00:31,897
+It is a model trained on large amounts of text data
+
+10
+00:00:32,106 --> 00:00:35,636
+to learn patterns and relationships in language.
+
+11
+00:00:35,845 --> 00:00:42,857
+The generative models we discuss today produce text by
+predicting the next token.
+
+12
+00:00:43,790 --> 00:00:48,190
+First, distinguish two stages: training and inference.
+
+13
+00:00:48,573 --> 00:00:52,079
+During training, the model learns from examples,
+
+14
+00:00:52,172 --> 00:00:56,096
+and its internal weights are adjusted to reduce
+prediction error.
+
+15
+00:00:56,305 --> 00:00:58,140
+During inference,
+
+16
+00:00:58,418 --> 00:01:04,688
+the model uses learned weights to generate an answer to
+new inputs.
+
+17
+00:01:04,862 --> 00:01:08,403
+Sending a question does not mean retraining the model.
+
+18
+00:01:09,292 --> 00:01:11,997
+So what happens when we send a prompt?
+
+19
+00:01:12,508 --> 00:01:15,794
+Imagine we typed: The developer writes.
+
+20
+00:01:15,944 --> 00:01:18,290
+The first step is tokenization.
+
+21
+00:01:18,731 --> 00:01:21,331
+Text is split into units called tokens.
+
+22
+00:01:21,506 --> 00:01:26,602
+A token may be a word, part of a word, or punctuation.
+
+23
+00:01:26,776 --> 00:01:30,073
+Each token is mapped to an ID.
+
+24
+00:01:30,282 --> 00:01:33,963
+The token count is not necessarily the word count.
+
+25
+00:01:34,867 --> 00:01:40,788
+The model maps token IDs to numerical representations
+called embeddings.
+
+26
+00:01:41,066 --> 00:01:46,419
+Each representation is a vector of numbers learned
+during training.
+
+27
+00:01:46,535 --> 00:01:50,552
+These help the model process relationships between
+parts of text.
+
+28
+00:01:50,668 --> 00:01:53,930
+It also uses information about token order.
+
+29
+00:01:54,839 --> 00:01:58,938
+This is where transformers, especially attention, come
+in.
+
+30
+00:01:59,112 --> 00:02:03,721
+Consider the sentence: The developer wrote code to fix
+the error.
+
+31
+00:02:03,930 --> 00:02:06,368
+When the model processes the word error,
+
+32
+00:02:06,484 --> 00:02:13,647
+attention helps it use relevant earlier tokens to
+varying degrees.
+
+33
+00:02:13,891 --> 00:02:21,275
+This is simplified: real models have many layers and
+computations.
+
+34
+00:02:22,189 --> 00:02:23,965
+Now for the key step:
+
+35
+00:02:24,139 --> 00:02:28,389
+next-token prediction. Given The developer writes,
+
+36
+00:02:28,505 --> 00:02:31,535
+the model computes probabilities for the next token.
+
+37
+00:02:31,709 --> 00:02:36,353
+For illustration, suppose code has a 75% probability,
+
+38
+00:02:36,597 --> 00:02:38,710
+tests has 15%,
+
+39
+00:02:38,954 --> 00:02:41,090
+and documentation has 10%.
+
+40
+00:02:41,218 --> 00:02:44,817
+These numbers are hypothetical, not actual model
+output.
+
+41
+00:02:45,026 --> 00:02:48,299
+The model selects a token according to the decoding
+method,
+
+42
+00:02:48,450 --> 00:02:52,758
+appends it to the text, and repeats until the answer
+ends.
+
+43
+00:02:53,612 --> 00:02:56,479
+Two concepts are especially important for developers.
+
+44
+00:02:56,654 --> 00:03:02,575
+First, the context window: how much context the model
+can process in a request.
+
+45
+00:03:02,784 --> 00:03:06,278
+It varies by model. In a long conversation,
+
+46
+00:03:06,429 --> 00:03:12,409
+we may summarize or retrieve relevant information
+instead of sending everything.
+
+47
+00:03:13,283 --> 00:03:16,568
+Second, temperature. In models that support it,
+
+48
+00:03:16,684 --> 00:03:19,622
+it changes the probability distribution used for
+selection.
+
+49
+00:03:19,738 --> 00:03:24,150
+Lower values generally make selections more
+predictable,
+
+50
+00:03:24,393 --> 00:03:27,215
+and higher values allow more variety.
+
+51
+00:03:27,458 --> 00:03:29,223
+But temperature is not a guarantee of accuracy.
+
+52
+00:03:30,182 --> 00:03:31,981
+Now, hallucination.
+
+53
+00:03:32,365 --> 00:03:35,453
+The model may generate information that sounds
+convincing,
+
+54
+00:03:35,627 --> 00:03:39,272
+but is incorrect. It learns language patterns,
+
+55
+00:03:39,598 --> 00:03:42,024
+and does not guarantee verification of every fact.
+
+56
+00:03:42,349 --> 00:03:46,854
+That is why real applications must verify their
+outputs.
+
+57
+00:03:47,004 --> 00:03:51,254
+We can use trusted sources or RAG,
+
+58
+00:03:51,532 --> 00:03:54,365
+which we will explore in later episodes.
+
+59
+00:03:55,434 --> 00:03:58,302
+So how can we apply this idea?
+
+60
+00:03:59,056 --> 00:04:02,133
+Let's look at a simple C# example.
+
+61
+00:04:02,458 --> 00:04:07,241
+We have a dictionary of candidates and hypothetical
+probabilities.
+
+62
+00:04:09,445 --> 00:04:11,047
+Let's think about it for a moment.
+
+63
+00:04:13,100 --> 00:04:16,478
+Using OrderByDescending followed by First,
+
+64
+00:04:27,137 --> 00:04:31,096
+Before we run the code, what do you expect the result
+to be?
+
+65
+00:04:35,337 --> 00:04:38,704
+Okay, let's run the code and see the result.
+
+66
+00:04:45,481 --> 00:04:48,221
+we select the highest probability, which is code.
+
+67
+00:04:48,430 --> 00:04:52,099
+This is an educational example of greedy decoding.
+
+68
+00:04:52,540 --> 00:04:56,824
+This code is not an LLM and does not compute
+probabilities itself.
+
+69
+00:04:56,940 --> 00:05:02,258
+A real model computes them; we simulate only token
+selection here.
+
+70
+00:05:03,068 --> 00:05:06,505
+Let's change these values and see the difference.
+
+71
+00:05:10,744 --> 00:05:15,620
+Now tests has a 70% probability, the highest
+probability.
+
+72
+00:05:15,945 --> 00:05:16,990
+Let's try again.
+
+73
+00:05:24,332 --> 00:05:26,585
+See how the result changed?
+
+74
+00:05:27,379 --> 00:05:30,745
+Let's connect what we saw to the original concept.
+
+75
+00:05:31,739 --> 00:05:34,084
+Now it is time for interview questions.
+
+76
+00:05:34,154 --> 00:05:36,441
+First question: junior level.
+
+77
+00:05:37,282 --> 00:05:40,104
+Is a token always a complete word?
+
+78
+00:05:40,313 --> 00:05:41,427
+Think for a moment.
+
+79
+00:05:45,391 --> 00:05:46,645
+The answer is no.
+
+80
+00:05:46,819 --> 00:05:50,755
+It can be a word, part of a word, or punctuation.
+
+81
+00:05:51,629 --> 00:05:53,754
+Second question: mid level.
+
+82
+00:05:53,998 --> 00:05:57,365
+Does sending a new prompt change the model weights?
+
+83
+00:06:01,363 --> 00:06:06,391
+No. In ordinary inference, the weights remain fixed.
+
+84
+00:06:07,350 --> 00:06:09,637
+Third question: senior level.
+
+85
+00:06:09,881 --> 00:06:14,827
+Does lowering temperature guarantee no hallucinations?
+
+86
+00:06:19,148 --> 00:06:23,896
+No. Reducing variety does not verify facts.
+
+87
+00:06:24,140 --> 00:06:28,958
+You need trusted sources, verification, and system
+evaluation.
+
+88
+00:06:29,923 --> 00:06:31,792
+Remember three practical tips.
+
+89
+00:06:32,036 --> 00:06:34,962
+An LLM is not a guaranteed database of facts.
+
+90
+00:06:35,240 --> 00:06:37,795
+The context window is not permanent memory.
+
+91
+00:06:38,038 --> 00:06:41,869
+A larger prompt does not always mean a better answer.
+
+92
+00:06:42,768 --> 00:06:44,858
+For today's assignment,
+
+93
+00:06:45,032 --> 00:06:49,676
+write a simple C# program selecting the highest
+probability from a dictionary.
+
+94
+00:06:49,920 --> 00:06:53,743
+Change the probabilities and see how the result
+changes.
+
+95
+00:06:54,858 --> 00:06:56,023
+And the bonus challenge:
+
+96
+00:06:56,329 --> 00:07:02,173
+If a customer support system invents a return policy
+that does not exist,
+
+97
+00:07:02,588 --> 00:07:04,898
+is lowering temperature enough?
+
+98
+00:07:05,265 --> 00:07:07,282
+Or do you need to change the system design?
+
+99
+00:07:07,983 --> 00:07:09,801
+Write your suggestion in the comments.
+
+100
+00:07:10,716 --> 00:07:14,362
+Remember, the model does not necessarily select a whole
+word,
+
+101
+00:07:14,513 --> 00:07:18,576
+and choosing the highest probability is only one
+decoding method.
+
+102
+00:07:18,959 --> 00:07:24,880
+In real applications, respect context limits and verify
+answers.
+
+103
+00:07:25,681 --> 00:07:28,818
+If this episode helped, follow Dev Compass.
+
+104
+00:07:29,277 --> 00:07:34,483
+In the next episode, we continue our AI journey for
+developers.
+
+105
+00:07:34,842 --> 00:07:36,133
+See you next time.

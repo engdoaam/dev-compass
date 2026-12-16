@@ -1,0 +1,34 @@
+[
+  {
+    "case": "A",
+    "contextWindow": 10000,
+    "inputTokens": 1000,
+    "reservedOutput": 2000,
+    "remaining": 7000,
+    "status": "WITHIN_BUDGET"
+  },
+  {
+    "case": "B",
+    "contextWindow": 10000,
+    "inputTokens": 6000,
+    "reservedOutput": 2000,
+    "remaining": 2000,
+    "status": "WITHIN_BUDGET"
+  },
+  {
+    "case": "C",
+    "contextWindow": 10000,
+    "inputTokens": 8000,
+    "reservedOutput": 2000,
+    "remaining": 0,
+    "status": "WITHIN_BUDGET"
+  },
+  {
+    "case": "D",
+    "contextWindow": 10000,
+    "inputTokens": 9000,
+    "reservedOutput": 2000,
+    "remaining": -1000,
+    "status": "OVER_BUDGET"
+  }
+]

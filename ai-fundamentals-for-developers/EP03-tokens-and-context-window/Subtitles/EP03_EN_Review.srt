@@ -1,0 +1,340 @@
+1
+00:00:00,000 --> 00:00:01,939
+Imagine building a chatbot.
+
+2
+00:00:02,088 --> 00:00:05,164
+Every new message may increase the cost,
+
+3
+00:00:05,288 --> 00:00:08,435
+or push a request beyond the model’s limits.
+
+4
+00:00:08,588 --> 00:00:10,248
+The key is tokens.
+
+5
+00:00:11,141 --> 00:00:17,303
+Welcome to Dev Compass. I’m Salma, the virtual
+personal assistant for Dev Compass.
+
+6
+00:00:18,288 --> 00:00:20,227
+Today we will understand tokens,
+
+7
+00:00:20,355 --> 00:00:23,594
+and calculate a context budget before sending a
+request.
+
+8
+00:00:24,522 --> 00:00:27,064
+A token is a unit processed by a model.
+
+9
+00:00:27,188 --> 00:00:31,333
+It can be a word, part of a word, or punctuation.
+
+10
+00:00:31,455 --> 00:00:35,704
+A tokenizer maps text to token IDs.
+
+11
+00:00:35,855 --> 00:00:39,964
+This split is illustrative, not actual tokenizer
+output.
+
+12
+00:00:40,888 --> 00:00:44,952
+The same text may be split differently by
+different tokenizers.
+
+13
+00:00:45,088 --> 00:00:49,442
+Arabic and English may have different token
+counts,
+
+14
+00:00:49,588 --> 00:00:51,005
+even when their meanings match.
+
+15
+00:00:51,155 --> 00:00:54,847
+Do not rely on word or character counts.
+
+16
+00:00:55,788 --> 00:01:00,467
+The context window is the amount of context a
+model can process.
+
+17
+00:01:00,588 --> 00:01:04,664
+A request may include system instructions,
+conversation history,
+
+18
+00:01:04,788 --> 00:01:07,377
+documents and the user’s question.
+
+19
+00:01:07,522 --> 00:01:11,492
+Many models also require room for the answer.
+
+20
+00:01:11,622 --> 00:01:15,465
+Actual limits depend on the model and API.
+
+21
+00:01:16,388 --> 00:01:18,710
+If a service charges by tokens,
+
+22
+00:01:18,861 --> 00:01:24,318
+Cost depends on input and output counts and their
+prices.
+
+23
+00:01:24,434 --> 00:01:26,431
+Monitor actual usage,
+
+24
+00:01:26,500 --> 00:01:29,844
+and do not assume all models cost the same.
+
+25
+00:01:30,733 --> 00:01:33,462
+How can we put this idea into practice?
+
+26
+00:01:34,488 --> 00:01:36,996
+We will build a simple C# program.
+
+27
+00:01:37,147 --> 00:01:41,593
+Assume a context of 10,000 tokens and 1,000 input
+tokens,
+
+28
+00:01:41,802 --> 00:01:44,496
+with 2,000 reserved for the answer.
+
+29
+00:01:44,670 --> 00:01:48,664
+Subtract input and reserved output from the total
+context.
+
+30
+00:02:58,846 --> 00:03:00,413
+Let’s think about it for a moment.
+
+31
+00:03:02,688 --> 00:03:06,464
+Before we run the code, what do you expect the
+result to be?
+
+32
+00:03:10,600 --> 00:03:13,924
+Let’s run the code and see the result.
+
+33
+00:03:19,455 --> 00:03:21,498
+7,000 tokens remain.
+
+34
+00:03:29,122 --> 00:03:32,640
+If input becomes 6,000, 2,000 remain.
+
+35
+00:03:33,533 --> 00:03:36,863
+Let’s change these values and see the difference.
+
+36
+00:03:45,188 --> 00:03:49,461
+At 8,000 input tokens, the remaining budget is
+zero.
+
+37
+00:03:49,496 --> 00:03:53,733
+The request fits the illustrative budget, with no
+extra room.
+
+38
+00:04:02,088 --> 00:04:07,092
+At 9,000 input tokens, the budget is exceeded by
+1,000.
+
+39
+00:04:07,336 --> 00:04:12,177
+Reduce input or the output reservation before
+sending.
+
+40
+00:04:13,067 --> 00:04:15,227
+See how the result changed?
+
+41
+00:04:16,133 --> 00:04:19,410
+Let’s return to the main idea and connect it to
+what we saw.
+
+42
+00:04:20,355 --> 00:04:25,824
+This is a simplified budget calculation, not a
+tokenizer.
+
+43
+00:04:26,033 --> 00:04:30,897
+In production, use model-appropriate counting,
+
+44
+00:04:31,141 --> 00:04:35,054
+and account for output limits and any additional
+context overhead.
+
+45
+00:04:35,988 --> 00:04:40,910
+Do not rely on word counts or treat context as
+permanent memory.
+
+46
+00:04:41,119 --> 00:04:43,151
+Preserve essential instructions,
+
+47
+00:04:43,325 --> 00:04:47,586
+and summarize history or retrieve relevant
+information.
+
+48
+00:04:48,485 --> 00:04:50,810
+Now it is time for the interview questions.
+
+49
+00:04:51,633 --> 00:04:53,875
+The first question: Junior Level.
+
+50
+00:04:54,788 --> 00:04:57,470
+Does a token always equal a full word?
+
+51
+00:05:01,622 --> 00:05:05,662
+No. It may be a word, part of a word, or a
+symbol.
+
+52
+00:05:06,533 --> 00:05:08,603
+The second question: Mid Level.
+
+53
+00:05:09,522 --> 00:05:14,445
+Must the same text produce the same token count
+with two different models?
+
+54
+00:05:18,588 --> 00:05:23,545
+No. It depends on the tokenization method and
+tokenizer used.
+
+55
+00:05:24,433 --> 00:05:26,696
+The third question: Senior Level.
+
+56
+00:05:27,588 --> 00:05:30,898
+How would you design a chatbot to handle long
+conversations
+
+57
+00:05:31,176 --> 00:05:33,359
+without exceeding context limits?
+
+58
+00:05:38,488 --> 00:05:42,215
+Budget each request and reserve room for the
+answer,
+
+59
+00:05:42,540 --> 00:05:44,792
+and preserve essential instructions.
+
+60
+00:05:45,001 --> 00:05:48,763
+Summarize history and retrieve relevant
+information,
+
+61
+00:05:49,041 --> 00:05:51,166
+and monitor actual usage.
+
+62
+00:05:52,042 --> 00:05:54,023
+As for today’s assignment,
+
+63
+00:05:54,988 --> 00:05:58,436
+Write a function to calculate the remaining room
+for documents
+
+64
+00:05:58,517 --> 00:06:01,977
+after subtracting instructions, the question,
+conversation history,
+
+65
+00:06:02,221 --> 00:06:06,482
+and the answer reservation. Reject negative
+inputs.
+
+66
+00:06:07,367 --> 00:06:08,532
+And the bonus challenge:
+
+67
+00:06:09,388 --> 00:06:13,429
+If a user asks about something mentioned fifty
+messages ago,
+
+68
+00:06:13,638 --> 00:06:17,086
+and history was summarized, how could you recover
+it?
+
+69
+00:06:17,364 --> 00:06:20,569
+Think of a design that preserves important
+information,
+
+70
+00:06:20,813 --> 00:06:22,844
+and share your suggestion in the comments.
+
+71
+00:06:23,788 --> 00:06:27,515
+Remember that word counts are not token counts.
+
+72
+00:06:27,655 --> 00:06:29,141
+Context is limited,
+
+73
+00:06:29,288 --> 00:06:32,539
+and budgeting before sending is an important part
+
+74
+00:06:32,688 --> 00:06:35,451
+of AI application design.
+
+75
+00:06:36,267 --> 00:06:39,404
+If this episode helped, follow Dev Compass.
+
+76
+00:06:39,863 --> 00:06:45,069
+In the next episode, we continue our AI journey
+for developers.
+
+77
+00:06:45,428 --> 00:06:46,719
+See you next time.
