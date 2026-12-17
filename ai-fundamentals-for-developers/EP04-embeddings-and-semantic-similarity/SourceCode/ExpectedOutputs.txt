@@ -1,0 +1,10 @@
+### password
+Password reset: 1.00
+Account recovery: 0.80
+Billing: 0.00
+
+
+### billing
+Billing: 1.00
+Account recovery: 0.60
+Password reset: 0.00

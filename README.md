@@ -8,11 +8,16 @@
 
 ## AI Fundamentals for Developers
 
+[Watch the complete Phase 01 playlist](https://www.youtube.com/playlist?list=PLcJ_VKr9OZ7g)
+
 | Episode | Topic | Resources |
 | --- | --- | --- |
 | 01 | AI vs Machine Learning vs Deep Learning vs Generative AI | [Lesson notes](ai-fundamentals-for-developers/EP01-ai-vs-ml-vs-dl-vs-genai/) · [Watch](https://youtu.be/CqEspMP1JB0) |
-| 02 | How LLMs Work | [Code, exercises, subtitles](ai-fundamentals-for-developers/EP02-how-llms-work/) |
-| 03 | Tokens, Tokenization & Context Window | [Code, exercises, subtitles](ai-fundamentals-for-developers/EP03-tokens-and-context-window/) |
+| 02 | How LLMs Work | [Code, exercises, subtitles](ai-fundamentals-for-developers/EP02-how-llms-work/) · [Watch](https://youtu.be/4JplJR9MYBY) |
+| 03 | Tokens, Tokenization & Context Window | [Code, exercises, subtitles](ai-fundamentals-for-developers/EP03-tokens-and-context-window/) · [Watch](https://youtu.be/lYoqCuwVz5c) |
+| 04 | Embeddings & Semantic Similarity | [Code, exercises, subtitles](ai-fundamentals-for-developers/EP04-embeddings-and-semantic-similarity/) · [Watch](https://youtu.be/AKGhrA-ilzg) |
+| 05 | Prompt Engineering | [Code, exercises, subtitles](ai-fundamentals-for-developers/EP05-prompt-engineering/) · [Watch](https://youtu.be/GR03UNO-MAU) |
+| 06 | Temperature, Top-P & Sampling | [Code, exercises, subtitles](ai-fundamentals-for-developers/EP06-temperature-top-p-and-sampling/) · [Watch](https://youtu.be/aOywQl2DZxQ) |
 
 ## Getting started
 
@@ -20,7 +25,7 @@
 - Open an episode's folder and follow its README.
 - Try each assignment before reading its solution.
 - The examples require no paid AI API, credentials or cloud setup.
-- Videos are hosted on YouTube. Episode links will be added after publication; the repository contains learning resources, not video or audio masters.
+- Videos are hosted on YouTube; the repository contains learning resources, not video or audio masters.
 
 ## Contributing
 

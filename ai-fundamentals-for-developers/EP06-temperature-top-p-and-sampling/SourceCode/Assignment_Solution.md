@@ -1,0 +1,1 @@
+Run dotnet run --project Demo -- 2 0.8 1000. Top-p 0.8 retains three candidates: code 50.65%, tests 30.72%, documentation 18.63%. Seed 42 produced counts 508, 301, 191. Top-p 1 retains all four. Four equal logits with top-p 0.5 retain two by stable index order.

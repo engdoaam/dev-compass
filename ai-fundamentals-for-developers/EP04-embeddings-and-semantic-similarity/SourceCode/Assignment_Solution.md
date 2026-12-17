@@ -1,0 +1,1 @@
+Add ("Security FAQ", [0.9, 0.1]); append .Take(2) after ThenBy. Test zero and mismatched vectors with --test. Stable ties: ThenBy(Name, StringComparer.Ordinal). Stable ordering is not relevance validation.

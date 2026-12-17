@@ -1,0 +1,1 @@
+Add Technical to the fixed instructions and the string pattern in TryValidate. Add Check(TryValidate("""{"category":"Technical"}""")); retain tests for unknown category and extra fields. Add adversarial input fixtures and labeled expected categories; validation alone cannot verify classification.

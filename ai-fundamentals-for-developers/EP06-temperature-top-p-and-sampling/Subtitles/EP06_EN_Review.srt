@@ -1,0 +1,311 @@
+1
+00:00:00,000 --> 00:00:04,575
+Why can the same prompt return two different
+answers?
+
+2
+00:00:04,575 --> 00:00:08,133
+The model need not have been retrained.
+
+3
+00:00:08,133 --> 00:00:11,183
+Token selection during generation may differ.
+
+4
+00:00:11,183 --> 00:00:14,233
+Let's explore temperature, top-p and sampling.
+
+5
+00:00:15,233 --> 00:00:17,162
+Welcome to Dev Compass.
+
+6
+00:00:17,162 --> 00:00:21,500
+I’m Salma, the virtual personal assistant for Dev
+Compass.
+
+7
+00:00:22,300 --> 00:00:24,749
+The model computes logits.
+
+8
+00:00:24,749 --> 00:00:35,768
+Our four illustrative scores are 3 for code, 2 for
+tests, 1 for documentation and 0 for reports.
+
+9
+00:00:35,768 --> 00:00:40,054
+Divide by positive temperature and apply softmax.
+
+10
+00:00:40,054 --> 00:00:47,400
+At temperature 1, the probabilities are about 64%,
+24%, 9% and 3%.
+
+11
+00:00:48,400 --> 00:00:54,538
+Lower temperature concentrates the distribution;
+higher temperature flattens it.
+
+12
+00:00:54,538 --> 00:00:57,949
+Zero is invalid for division.
+
+13
+00:00:57,949 --> 00:01:06,133
+Some APIs handle zero as a special greedy-like
+case, but support varies.
+
+14
+00:01:07,133 --> 00:01:11,992
+Top-k keeps a specified number of highest-ranked
+candidates.
+
+15
+00:01:11,992 --> 00:01:18,672
+Top-p keeps the smallest sorted prefix reaching or
+exceeding the threshold.
+
+16
+00:01:18,672 --> 00:01:26,567
+Divide each retained probability by the retained
+mass so the sum becomes one.
+
+17
+00:01:27,567 --> 00:01:30,839
+Greedy decoding chooses the highest probability.
+
+18
+00:01:30,839 --> 00:01:34,658
+Sampling draws according to the final distribution.
+
+19
+00:01:34,658 --> 00:01:42,294
+With 100 independent draws, the highest-probability
+choice tends to occur more often, but counts
+
+20
+00:01:42,294 --> 00:01:45,567
+need not exactly match the probabilities.
+
+21
+00:01:46,567 --> 00:01:49,433
+How can we put this idea into practice?
+
+22
+00:01:50,233 --> 00:01:57,341
+In C#, stable softmax subtracts the maximum logit
+before exponentiation.
+
+23
+00:01:57,341 --> 00:02:03,738
+TopPSampler filters candidates and TokenSampler
+samples from their probabilities.
+
+24
+00:02:03,738 --> 00:02:12,267
+Use a seeded Random for repeatable local
+experiments in the same environment.
+
+25
+00:02:22,100 --> 00:02:23,933
+Let’s think about it for a moment.
+
+26
+00:02:25,433 --> 00:02:29,400
+Before we run the code, what do you expect the
+result to be?
+
+27
+00:02:32,900 --> 00:02:36,267
+Let’s run the code and see the result.
+
+28
+00:02:37,067 --> 00:02:43,555
+At temperature 1 and top-p 0.8, code and tests
+remain.
+
+29
+00:02:43,555 --> 00:02:48,745
+After renormalization, probabilities are about 73%
+and 27%.
+
+30
+00:02:48,745 --> 00:02:55,233
+Run 100 samples and compare counts with the
+theoretical distribution.
+
+31
+00:02:58,233 --> 00:03:01,667
+Let’s change these values and see the difference.
+
+32
+00:03:02,467 --> 00:03:06,559
+Lower temperature to 0.5 while keeping top-p fixed.
+
+33
+00:03:06,559 --> 00:03:11,675
+Code alone exceeds the threshold and is
+renormalized to 100%.
+
+34
+00:03:11,675 --> 00:03:14,233
+Every sample here returns code.
+
+35
+00:03:17,233 --> 00:03:27,967
+At temperature 2 and top-p 0.8, three candidates
+remain: code, tests and documentation.
+
+36
+00:03:27,967 --> 00:03:38,700
+Renormalized probabilities are about 51%, 31% and
+19% (rounded), not exact sample counts.
+
+37
+00:03:41,700 --> 00:03:43,967
+See how the result changed?
+
+38
+00:03:44,767 --> 00:03:48,133
+Let’s return to the main idea and connect it to
+what we saw.
+
+39
+00:03:48,933 --> 00:03:54,743
+For structured responses or extraction, start with
+a more concentrated distribution; for
+
+40
+00:03:54,743 --> 00:04:00,069
+brainstorming, try a wider one, depending on the
+model and task.
+
+41
+00:04:00,069 --> 00:04:03,942
+Change one variable at a time and evaluate.
+
+42
+00:04:03,942 --> 00:04:08,300
+Low temperature does not guarantee accuracy or
+prevent hallucinations.
+
+43
+00:04:09,300 --> 00:04:11,633
+Now it is time for the interview questions.
+
+44
+00:04:12,433 --> 00:04:14,733
+The first question: Junior Level.
+
+45
+00:04:15,533 --> 00:04:18,419
+Does temperature change model weights?
+
+46
+00:04:18,419 --> 00:04:24,767
+No. It changes the generation distribution when the
+setting is supported.
+
+47
+00:04:25,767 --> 00:04:27,900
+The second question: Mid Level.
+
+48
+00:04:28,700 --> 00:04:31,608
+How does top-k differ from top-p?
+
+49
+00:04:31,608 --> 00:04:39,849
+Top-k keeps a fixed number of candidates, while
+top-p keeps enough cumulative mass, so its size can
+
+50
+00:04:39,849 --> 00:04:40,333
+vary.
+
+51
+00:04:41,333 --> 00:04:43,633
+The third question: Senior Level.
+
+52
+00:04:44,433 --> 00:04:49,553
+Does temperature zero guarantee a reproducible and
+correct result?
+
+53
+00:04:49,553 --> 00:04:56,947
+No. Setting support, model changes and execution
+infrastructure can affect reproducibility, and the
+
+54
+00:04:56,947 --> 00:05:00,929
+most probable answer need not be correct.
+
+55
+00:05:00,929 --> 00:05:02,067
+Validate independently.
+
+56
+00:05:03,067 --> 00:05:05,167
+As for today’s assignment,
+
+57
+00:05:05,967 --> 00:05:08,757
+Parameterize temperature, top-p and sample count.
+
+58
+00:05:08,757 --> 00:05:12,942
+Run 1,000 draws and compare frequencies with
+theoretical probabilities.
+
+59
+00:05:12,942 --> 00:05:17,127
+Test top-p 1, the probability sum and invalid
+inputs.
+
+60
+00:05:17,127 --> 00:05:24,567
+A fixed seed here is for the local experiment, not
+a guarantee of repeatable API responses.
+
+61
+00:05:25,567 --> 00:05:26,733
+And the bonus challenge:
+
+62
+00:05:27,533 --> 00:05:34,912
+With four equal logits and top-p 0.5, how many
+candidates remain?
+
+63
+00:05:34,912 --> 00:05:38,267
+Two, each originally at 25%.
+
+64
+00:05:38,267 --> 00:05:43,633
+Use a stable tie-breaker such as token order.
+
+65
+00:05:44,633 --> 00:05:53,108
+We have completed stage one of AI Fundamentals for
+Developers: AI, language models, tokens,
+
+66
+00:05:53,108 --> 00:05:56,739
+embeddings, prompt engineering and generation
+settings.
+
+67
+00:05:56,739 --> 00:06:02,792
+Next we connect real models to C# and .NET
+applications.
+
+68
+00:06:02,792 --> 00:06:08,845
+Try the exercises and revisit any lesson in the
+playlist.
+
+69
+00:06:08,845 --> 00:06:11,267
+See you next time.
