@@ -1,0 +1,75 @@
+--- a/DevCompass.EP07/DemoScenario.cs
++++ b/DevCompass.EP07/DemoScenario.cs
+@@ -4,5 +4,6 @@
+ {
+     Success,
+     Unavailable,
++    BadRequest,
+     Cancel
+ }
+--- a/DevCompass.EP07/Program.cs
++++ b/DevCompass.EP07/Program.cs
+@@ -7,12 +7,13 @@
+ {
+     "success" => DemoScenario.Success,
+     "unavailable" => DemoScenario.Unavailable,
++    "badrequest" => DemoScenario.BadRequest,
+     "cancel" => DemoScenario.Cancel,
+     _ => null
+ };
+ if (selected is not DemoScenario scenario)
+ {
+-    Console.WriteLine("Usage: dotnet run -- [success|unavailable|cancel]");
++    Console.WriteLine("Usage: dotnet run -- [success|unavailable|badrequest|cancel]");
+     return 2;
+ }
+ 
+--- a/DevCompass.EP07/MockAiHandler.cs
++++ b/DevCompass.EP07/MockAiHandler.cs
+@@ -24,6 +24,9 @@
+             throw new InvalidOperationException("Expected cancellation.");
+         }
+ 
++        if (scenario == DemoScenario.BadRequest)
++            return new HttpResponseMessage(HttpStatusCode.BadRequest);
++
+         if (scenario == DemoScenario.Unavailable)
+             return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+ 
+--- a/DevCompass.EP07/AiClient.cs
++++ b/DevCompass.EP07/AiClient.cs
+@@ -19,7 +19,9 @@
+         {
+             var message = response.StatusCode == HttpStatusCode.ServiceUnavailable
+                 ? "Service unavailable; please try again later."
+-                : $"AI service returned HTTP {(int)response.StatusCode}.";
++                : response.StatusCode == HttpStatusCode.BadRequest
++                    ? "Request rejected; check the input."
++                    : $"AI service returned HTTP {(int)response.StatusCode}.";
+             throw new AiServiceException(message);
+         }
+ 
+--- a/DevCompass.EP07.Tests/AiClientTests.cs
++++ b/DevCompass.EP07.Tests/AiClientTests.cs
+@@ -38,6 +38,21 @@
+             () => client.SuggestReplyAsync(Ticket, CancellationToken.None));
+ 
+         Assert.Equal("Service unavailable; please try again later.", error.Message);
++        Assert.Equal(1, calls);
++    }
++
++    [Fact]
++    public async Task BadRequestReturnsControlledErrorWithoutRetry()
++    {
++        int calls = 0;
++        using var http = CreateHttp(new StubHandler((_, _) =>
++        {
++            calls++;
++            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest));
++        }));
++        var error = await Assert.ThrowsAsync<AiServiceException>(
++            () => new AiClient(http).SuggestReplyAsync(Ticket, CancellationToken.None));
++        Assert.Equal("Request rejected; check the input.", error.Message);
+         Assert.Equal(1, calls);
+     }
+ 
