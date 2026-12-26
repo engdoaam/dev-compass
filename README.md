@@ -21,9 +21,11 @@
 
 ## AI Application Engineering with .NET
 
+[Watch the Phase 02 playlist](https://www.youtube.com/playlist?list=PLK6ZZZ_AYEks)
+
 | Episode | Topic | Resources |
 | --- | --- | --- |
-| 07 | Build Your First AI-Powered .NET Application | [Code, exercises, subtitles](ai-application-engineering-with-dotnet/EP07-first-ai-powered-dotnet-app/) |
+| 07 | Build Your First AI-Powered .NET Application | [Code, exercises, subtitles](ai-application-engineering-with-dotnet/EP07-first-ai-powered-dotnet-app/) · [Watch](https://youtu.be/YhybxXt0kgo) |
 
 ## Getting started
 
