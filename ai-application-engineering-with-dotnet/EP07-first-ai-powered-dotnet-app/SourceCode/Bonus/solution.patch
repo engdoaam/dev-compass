@@ -1,0 +1,48 @@
+--- a/DevCompass.EP07.Tests/AiClientTests.cs
++++ b/DevCompass.EP07.Tests/AiClientTests.cs
+@@ -57,6 +57,45 @@
+             cts.Cancel();
+             await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                 async () => await completion.WaitAsync(TimeSpan.FromSeconds(5)));
++        }
++        finally
++        {
++            cts.Cancel();
++        }
++    }
++
++    [Fact]
++    public async Task CancellationIsObservedByTransportAndNeverRetried()
++    {
++        using var cts = new CancellationTokenSource();
++        var started = NewSignal();
++        var cancellationObserved = NewSignal();
++        int calls = 0;
++        using var http = CreateHttp(new StubHandler(async (_, token) =>
++        {
++            Interlocked.Increment(ref calls);
++            started.TrySetResult();
++            try
++            {
++                await Task.Delay(Timeout.InfiniteTimeSpan, token);
++                throw new InvalidOperationException("Expected cancellation.");
++            }
++            catch (OperationCanceledException) when (token.IsCancellationRequested)
++            {
++                cancellationObserved.TrySetResult();
++                throw;
++            }
++        }));
++        var reply = new AiClient(http).SuggestReplyAsync(Ticket, cts.Token);
++        try
++        {
++            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
++            Assert.False(reply.IsCompleted);
++            cts.Cancel();
++            await Assert.ThrowsAnyAsync<OperationCanceledException>(
++                async () => await reply.WaitAsync(TimeSpan.FromSeconds(5)));
++            await cancellationObserved.Task.WaitAsync(TimeSpan.FromSeconds(5));
++            Assert.Equal(1, calls);
+         }
+         finally
+         {
