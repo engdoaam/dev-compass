@@ -19,6 +19,12 @@
 | 05 | Prompt Engineering | [Code, exercises, subtitles](ai-fundamentals-for-developers/EP05-prompt-engineering/) · [Watch](https://youtu.be/GR03UNO-MAU) |
 | 06 | Temperature, Top-P & Sampling | [Code, exercises, subtitles](ai-fundamentals-for-developers/EP06-temperature-top-p-and-sampling/) · [Watch](https://youtu.be/aOywQl2DZxQ) |
 
+## AI Application Engineering with .NET
+
+| Episode | Topic | Resources |
+| --- | --- | --- |
+| 07 | Build Your First AI-Powered .NET Application | [Code, exercises, subtitles](ai-application-engineering-with-dotnet/EP07-first-ai-powered-dotnet-app/) |
+
 ## Getting started
 
 - Install the .NET 10 SDK to run the C# examples.
