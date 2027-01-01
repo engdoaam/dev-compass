@@ -1,0 +1,920 @@
+1
+00:00:00,035 --> 00:00:02,845
+You ordered one pizza, and got two.
+
+2
+00:00:03,037 --> 00:00:07,487
+The ticket site crashed, so everyone
+hit refresh, and it crashed again.
+
+3
+00:00:07,703 --> 00:00:10,093
+You canceled your coffee,
+and they made it anyway.
+
+4
+00:00:10,737 --> 00:00:13,667
+They told you to wait,
+and you kept knocking.
+
+5
+00:00:14,170 --> 00:00:19,330
+Four everyday problems.
+And they can all happen in your AI app.
+
+6
+00:00:19,570 --> 00:00:23,630
+By the end of this episode, you’ll know
+how to handle all four in C#.
+
+7
+00:00:24,370 --> 00:00:26,400
+Welcome to DEV COMPASS.
+
+8
+00:00:26,400 --> 00:00:30,860
+I’m Salma, the virtual personal
+assistant for DEV COMPASS.
+
+9
+00:00:31,905 --> 00:00:34,907
+In the previous episode,
+we built our first AI integration.
+
+10
+00:00:36,437 --> 00:00:38,797
+Let’s start with a request that just failed.
+
+11
+00:00:39,103 --> 00:00:42,733
+Here, the first two attempts fail,
+and the third one succeeds.
+
+12
+00:00:42,753 --> 00:00:45,283
+But is it always safe to try again?
+
+13
+00:00:46,196 --> 00:00:51,421
+In EP07, a 503 meant failure after one attempt.
+
+14
+00:00:51,421 --> 00:00:53,491
+Sometimes the issue is temporary.
+
+15
+00:00:53,491 --> 00:00:56,382
+We'll insert resilience into the HTTP pipeline
+
+16
+00:00:56,382 --> 00:00:58,896
+before AiClient sees the final response.
+
+17
+00:01:00,284 --> 00:01:02,884
+Timeout limits an operation's waiting time.
+
+18
+00:01:02,884 --> 00:01:08,144
+We'll set two seconds for one attempt and a
+separate eight seconds for the full journey
+
+19
+00:01:08,144 --> 00:01:11,531
+including attempts and waits. These are teaching
+values.
+
+20
+00:01:12,684 --> 00:01:17,273
+Eight seconds is for the handler pipeline, not
+the whole application.
+
+21
+00:01:17,273 --> 00:01:20,531
+Body reading and validation may occur outside
+it.
+
+22
+00:01:20,531 --> 00:01:25,919
+For an end-to-end deadline, we need a separate
+token covering stages that support
+
+23
+00:01:25,919 --> 00:01:26,118
+it.
+
+24
+00:01:27,284 --> 00:01:29,984
+Timeout ends waiting when time runs out.
+
+25
+00:01:29,984 --> 00:01:33,023
+Caller cancellation is the caller's decision.
+
+26
+00:01:33,023 --> 00:01:35,858
+In both cases cancellation is cooperative:
+
+27
+00:01:35,858 --> 00:01:39,639
+the token must reach the work and the work must
+respond.
+
+28
+00:01:40,817 --> 00:01:47,073
+Retry starts a new attempt. We allow two
+retries, three attempts including the first.
+
+29
+00:01:47,073 --> 00:01:51,857
+Stop if the total budget expires even if retry
+allowance remains.
+
+30
+00:01:53,017 --> 00:01:56,929
+Immediate retries can increase service pressure.
+
+31
+00:01:56,929 --> 00:02:03,693
+Exponential backoff grows the wait; jitter adds
+random variation so attempts do not
+
+32
+00:02:03,693 --> 00:02:05,323
+arrive all together.
+
+33
+00:02:06,484 --> 00:02:11,031
+Initial delay is half a second, then roughly one
+second before jitter.
+
+34
+00:02:11,031 --> 00:02:16,424
+These are illustrations, not guaranteed runtime
+measurements or universal settings.
+
+35
+00:02:16,424 --> 00:02:19,089
+We'll isolate randomness in timing tests.
+
+36
+00:02:20,250 --> 00:02:26,462
+Here we retry 503, 429 and attempt timeout only
+when replay is allowed.
+
+37
+00:02:26,462 --> 00:02:33,898
+400, 401 and 403 usually require fixing the
+request or permissions, not repeating it.
+
+38
+00:02:35,450 --> 00:02:40,467
+Other policies may consider 408 or some
+transport and server errors.
+
+39
+00:02:40,467 --> 00:02:46,368
+Not every 5xx is retryable, and a network error
+doesn't prove the request didn't
+
+40
+00:02:46,368 --> 00:02:48,507
+arrive. Our policy is narrow.
+
+41
+00:02:53,684 --> 00:02:57,970
+A POST may have been processed even if its
+response never arrived.
+
+42
+00:02:57,970 --> 00:03:01,998
+Blind retry may repeat side effects or AI
+processing and cost.
+
+43
+00:03:01,998 --> 00:03:05,441
+A timeout doesn't prove the request wasn't
+processed.
+
+44
+00:03:06,617 --> 00:03:09,661
+By default there's no automatic POST replay.
+
+45
+00:03:09,661 --> 00:03:13,467
+Replay-safe mode enables it only for the
+isolated mock.
+
+46
+00:03:13,467 --> 00:03:18,657
+With a real provider, check idempotency
+guarantees and operation semantics;
+
+47
+00:03:18,657 --> 00:03:20,455
+a key alone is not enough.
+
+48
+00:03:21,617 --> 00:03:28,333
+429 means Too Many Requests. The server may send
+Retry-After as seconds or an HTTP date.
+
+49
+00:03:28,333 --> 00:03:33,828
+This is server rate limiting, distinct from a
+local client-side limiter.
+
+50
+00:03:34,984 --> 00:03:38,906
+A valid Retry-After takes priority over backoff.
+
+51
+00:03:38,906 --> 00:03:44,217
+If it exceeds remaining budget, never shorten it
+and retry early.
+
+52
+00:03:44,217 --> 00:03:50,754
+Stop without another attempt. A missing or
+invalid header uses bounded fallback.
+
+53
+00:03:51,917 --> 00:03:54,785
+How can we apply this idea?
+
+54
+00:03:55,750 --> 00:04:00,049
+On .NET 10, we added
+Microsoft.Extensions.Http.Resilience to
+
+55
+00:04:00,049 --> 00:04:02,986
+connect Polly to the HTTP client factory.
+
+56
+00:04:02,986 --> 00:04:06,424
+We chose a custom handler for timeout and retry;
+
+57
+00:04:06,424 --> 00:04:12,513
+the standard handler has other strategies such
+as circuit breakers and rate limiters.
+
+58
+00:04:13,417 --> 00:04:17,801
+In Program, Parse maps the first argument to a
+scenario.
+
+59
+00:04:17,801 --> 00:04:21,167
+The Boolean checks a replay-safe-mock flag;
+
+60
+00:04:21,167 --> 00:04:27,430
+without it, no replay. Invalid arguments display
+usage and return exit code two.
+
+61
+00:04:28,584 --> 00:04:35,983
+The host is as in EP07. TimeProvider gives the
+trace and policy real or controlled time.
+
+62
+00:04:35,983 --> 00:04:40,440
+AddOfflineDemoClient centralizes registration
+and DI.
+
+63
+00:04:41,617 --> 00:04:47,119
+Values: eight seconds total, two per attempt,
+half a second initial delay.
+
+64
+00:04:47,119 --> 00:04:51,133
+MaxFallbackDelay is two seconds and MaxRetries
+is two.
+
+65
+00:04:51,133 --> 00:04:55,148
+The fallback cap does not shorten a valid
+Retry-After.
+
+66
+00:04:56,317 --> 00:05:01,831
+This is an IServiceCollection extension method,
+called directly from Program.
+
+67
+00:05:01,831 --> 00:05:06,341
+First a guard: throw unless the origin is
+exactly demo.invalid.
+
+68
+00:05:06,341 --> 00:05:10,567
+With the isolated mock this excludes any
+external provider.
+
+69
+00:05:11,717 --> 00:05:15,510
+Register the typed HttpClient and set its base
+address.
+
+70
+00:05:15,510 --> 00:05:20,959
+HttpClient.Timeout is infinite here so it
+doesn't compete with policy timeouts.
+
+71
+00:05:20,959 --> 00:05:24,822
+The request is not unbounded; Polly limits
+handler time.
+
+72
+00:05:26,484 --> 00:05:31,624
+ConfigurePrimaryHttpMessageHandler installs the
+mock instead of networking.
+
+73
+00:05:31,624 --> 00:05:36,696
+AddResilienceHandler adds the offline-mock
+pipeline and invokes Configure.
+
+74
+00:05:36,696 --> 00:05:39,507
+The assistant remains injected as before;
+
+75
+00:05:39,507 --> 00:05:42,043
+AiClient doesn't need policy details.
+
+76
+00:05:48,284 --> 00:05:51,939
+Configure sets the clock and adds the first
+timeout.
+
+77
+00:05:51,939 --> 00:05:57,002
+Order matters: the first wraps everything
+following it, including waits.
+
+78
+00:05:57,002 --> 00:06:02,979
+OnTimeout records total budget expiration to
+distinguish it from one attempt timeout.
+
+79
+00:06:04,284 --> 00:06:10,331
+Without replay-safe mock, skip the if block and
+add no retry strategy.
+
+80
+00:06:10,331 --> 00:06:17,674
+Otherwise configure retry count, delay,
+exponential backoff, jitter and fallback cap.
+
+81
+00:06:17,674 --> 00:06:20,438
+Timing tests can disable jitter.
+
+82
+00:06:21,417 --> 00:06:26,974
+ShouldHandle is a lambda returning a Boolean
+ValueTask from the outcome.
+
+83
+00:06:26,974 --> 00:06:33,842
+The token must not be canceled and the result
+must be a TimeoutRejectedException or a 503
+
+84
+00:06:33,842 --> 00:06:37,470
+or 429 status. Other outcomes are not eligible.
+
+85
+00:06:38,784 --> 00:06:43,217
+ShouldRetryAfterHeader is false because we
+compute it ourselves.
+
+86
+00:06:43,217 --> 00:06:48,343
+DelayGenerator passes the response and current
+time to our delay function.
+
+87
+00:06:48,343 --> 00:06:53,607
+OnRetry records retry number and duration in the
+trace rather than guessing.
+
+88
+00:06:54,784 --> 00:06:58,269
+RetryAfterDelay returns a nullable TimeSpan.
+
+89
+00:06:58,269 --> 00:07:01,595
+A nonnegative delta is returned unchanged;
+
+90
+00:07:01,595 --> 00:07:08,091
+a future date is converted to the difference
+from now, an elapsed date gives zero.
+
+91
+00:07:08,091 --> 00:07:12,209
+Null for no valid value tells Polly to use
+fallback.
+
+92
+00:07:17,384 --> 00:07:22,247
+We never shorten a long header; the outer
+timeout stops waiting.
+
+93
+00:07:22,247 --> 00:07:28,022
+After retry, add attempt timeout. The inner
+timeout applies to each attempt;
+
+94
+00:07:28,022 --> 00:07:31,214
+the outer covers the full handler journey.
+
+95
+00:07:32,517 --> 00:07:39,767
+The mock checks token, method and route, reads
+JSON and records a numbered attempt.
+
+96
+00:07:39,767 --> 00:07:46,753
+For timeout or cancel it waits with the token so
+cancellation can stop the wait.
+
+97
+00:07:47,917 --> 00:07:51,320
+Recover503 fails the first two attempts;
+
+98
+00:07:51,320 --> 00:07:58,381
+Unavailable always fails. Rate limiting returns
+429 initially, or every time in the
+
+99
+00:07:58,381 --> 00:08:03,316
+budget scenario. Other cases use scripted status
+and body.
+
+100
+00:08:04,484 --> 00:08:09,947
+RateLimited creates 429. The normal header is a
+one-second TimeSpan;
+
+101
+00:08:09,947 --> 00:08:13,883
+the budget case uses a date thirty seconds
+ahead.
+
+102
+00:08:13,883 --> 00:08:18,544
+Fixtures also cover malformed, elapsed and
+absent headers.
+
+103
+00:08:19,717 --> 00:08:25,061
+DemoTrace records each call's time, number,
+method, URI and JSON.
+
+104
+00:08:25,061 --> 00:08:30,570
+A lock protects the list and FirstAttemptStarted
+signals the start.
+
+105
+00:08:30,570 --> 00:08:35,997
+This is synthetic data only; do not log
+sensitive production data.
+
+106
+00:08:37,317 --> 00:08:42,995
+RecordRetry records the retry's scheduled time
+and duration, and FirstRetryScheduled
+
+107
+00:08:42,995 --> 00:08:46,848
+signals it. We coordinate cancellation as
+waiting begins;
+
+108
+00:08:46,848 --> 00:08:49,957
+the signal alone doesn't prove actual waiting.
+
+109
+00:08:51,117 --> 00:08:57,402
+In Program, Cancel selects the first-attempt
+signal and CancelBackoff selects retry
+
+110
+00:08:57,402 --> 00:09:04,291
+scheduling. Task.WhenAny waits for the signal or
+completion, then cancels if the reply task
+
+111
+00:09:04,291 --> 00:09:08,455
+is still running. The token travels through the
+layers.
+
+112
+00:09:09,617 --> 00:09:15,102
+On success print the draft. The first catch uses
+a when filter to identify caller
+
+113
+00:09:15,102 --> 00:09:19,978
+cancellation and return zero.
+TimeoutRejectedException uses the trace to
+
+114
+00:09:19,978 --> 00:09:25,395
+distinguish total budget expiration from attempt
+timeout and returns one with no
+
+115
+00:09:25,395 --> 00:09:25,802
+draft.
+
+116
+00:09:27,117 --> 00:09:31,437
+AiServiceException and transport failures have
+controlled messages.
+
+117
+00:09:31,437 --> 00:09:37,564
+Finally prints the attempt count from the trace
+even on failure, not the number of retries.
+
+118
+00:09:37,744 --> 00:09:41,139
+JSON validation remains as in EP07, and
+
+119
+00:09:41,139 --> 00:09:44,969
+an invalid body does not trigger HTTP retry.
+
+120
+00:09:46,450 --> 00:09:49,807
+We'll run the same ticket in different cases.
+
+121
+00:09:49,807 --> 00:09:54,208
+Attempts counts actual calls to the mock, not
+just retries.
+
+122
+00:09:55,384 --> 00:09:59,343
+Before we run the code, what do you expect the
+result to be?
+
+123
+00:10:02,517 --> 00:10:05,884
+Let's run the code and see the result.
+
+124
+00:10:06,650 --> 00:10:10,755
+Success case: the synthetic draft appeared in
+one attempt.
+
+125
+00:10:10,755 --> 00:10:14,010
+The policy doesn't mean every request repeats.
+
+126
+00:10:15,317 --> 00:10:20,654
+In replay-safe mock mode the first two attempts
+return 503 and the third 200.
+
+127
+00:10:20,654 --> 00:10:26,338
+A draft appeared after three attempts; the
+policy handled the first two responses.
+
+128
+00:10:29,650 --> 00:10:32,850
+The same sequence without replay permission:
+
+129
+00:10:32,850 --> 00:10:38,524
+503 and failure after one attempt. The
+difference is the policy, not the data.
+
+130
+00:10:41,850 --> 00:10:44,103
+See how the result changed?
+
+131
+00:10:45,417 --> 00:10:48,686
+Now a 429 includes a one-second Retry-After.
+
+132
+00:10:48,686 --> 00:10:55,003
+Do we wait for our half-second backoff, or honor
+the second requested by the service?
+
+133
+00:10:56,317 --> 00:11:01,589
+A draft appeared after two attempts. We'll prove
+the wait was honored with a timing
+
+134
+00:11:01,589 --> 00:11:03,684
+test, not total process duration.
+
+135
+00:11:05,017 --> 00:11:09,906
+When the header exceeds the budget, the total
+timeout stopped waiting.
+
+136
+00:11:09,906 --> 00:11:12,980
+One attempt, budget expiration and no draft.
+
+137
+00:11:16,284 --> 00:11:20,312
+With repeated 503s, we reached three attempts
+and failed.
+
+138
+00:11:20,312 --> 00:11:25,752
+An earlier deadline would stop sooner.
+Resilience does not guarantee success.
+
+139
+00:11:27,084 --> 00:11:32,861
+The waiting mock observed the token. The run
+recorded an attempt timeout after three
+
+140
+00:11:32,861 --> 00:11:36,643
+attempts; another run may make fewer due to the
+budget.
+
+141
+00:11:37,950 --> 00:11:41,528
+Cancellation during a request is not a transient
+failure.
+
+142
+00:11:41,528 --> 00:11:45,483
+The run returned cancellation and one attempt,
+without a draft.
+
+143
+00:11:46,817 --> 00:11:51,089
+Cancellation when retry was scheduled also
+returned cancellation and one attempt.
+
+144
+00:11:51,089 --> 00:11:55,203
+We'll prove cancellation during actual waiting
+with a timer-registration test.
+
+145
+00:12:02,184 --> 00:12:05,550
+Let's return to the main idea and connect it to
+what we saw.
+
+146
+00:12:06,517 --> 00:12:11,141
+The Retry-After test waits for a registered
+one-second timer.
+
+147
+00:12:11,141 --> 00:12:17,584
+Advance 999 ms; still one attempt. Advance the
+last millisecond and expect the second
+
+148
+00:12:17,584 --> 00:12:22,739
+attempt and draft. This measures handler time,
+not process duration.
+
+149
+00:12:24,050 --> 00:12:29,638
+In the future-date test, the wait is thirty
+seconds and the budget eight.
+
+150
+00:12:29,638 --> 00:12:35,300
+At the budget boundary expect
+TimeoutRejectedException, one attempt and an
+
+151
+00:12:35,300 --> 00:12:36,678
+unshortened delay.
+
+152
+00:12:37,984 --> 00:12:42,430
+The backoff test waits for timer registration
+and cancels the token.
+
+153
+00:12:42,430 --> 00:12:46,417
+Even after advancing twenty seconds, there is no
+second call.
+
+154
+00:12:46,417 --> 00:12:50,274
+A watchdog prevents hangs; it doesn't replace
+cancellation.
+
+155
+00:12:51,617 --> 00:13:01,118
+400, 401, 403: failure without replay. Even an
+HTTP 200 with invalid JSON or empty text
+
+156
+00:13:01,118 --> 00:13:06,360
+is rejected by AiClient outside the retry logic.
+
+157
+00:13:07,517 --> 00:13:12,026
+Test missing, invalid and elapsed Retry-After
+values.
+
+158
+00:13:12,026 --> 00:13:17,046
+Verify every allowed replay preserves POST,
+route and JSON.
+
+159
+00:13:17,046 --> 00:13:21,385
+These tests prove code behavior, not model
+quality.
+
+160
+00:13:22,710 --> 00:13:27,900
+We verified the runs and tests and the EP07
+baseline without resilience.
+
+161
+00:13:28,174 --> 00:13:31,213
+Transport failure is not automatically retryable
+
+162
+00:13:31,213 --> 00:13:34,189
+in our policy, and we don't stack retry layers.
+
+163
+00:13:35,350 --> 00:13:41,744
+Avoid three mistakes: replaying POST without
+guarantees, retrying without time and count
+
+164
+00:13:41,744 --> 00:13:45,812
+bounds, and ignoring Retry-After or caller
+cancellation.
+
+165
+00:13:45,812 --> 00:13:48,719
+Stacking policies may multiply attempts.
+
+166
+00:13:51,884 --> 00:13:54,229
+Now it's time for the interview questions.
+
+167
+00:13:55,384 --> 00:14:00,229
+Junior-level question: What's the difference
+between timeout and retry?
+
+168
+00:14:03,384 --> 00:14:09,277
+Timeout bounds waiting, while retry starts a new
+attempt after an eligible failure.
+
+169
+00:14:09,277 --> 00:14:12,685
+Set limits per attempt and for the full journey.
+
+170
+00:14:13,850 --> 00:14:21,168
+Mid-level question: If the service returns 429
+with Retry-After, how do you respond?
+
+171
+00:14:24,350 --> 00:14:27,408
+If replay is allowed, honor a valid header.
+
+172
+00:14:27,408 --> 00:14:30,679
+If it cannot fit, stop without retrying early.
+
+173
+00:14:30,679 --> 00:14:35,585
+Without a valid header, use bounded backoff and
+respect cancellation.
+
+174
+00:14:36,750 --> 00:14:40,734
+Senior-level question: A POST request timed out.
+
+175
+00:14:40,734 --> 00:14:45,382
+Can we repeat it, and what must we know before
+deciding?
+
+176
+00:14:48,550 --> 00:14:51,381
+No, the first request might have completed.
+
+177
+00:14:51,381 --> 00:14:55,790
+Check the contract, idempotency guarantees, side
+effects and costs.
+
+178
+00:14:55,790 --> 00:15:01,386
+Without a guarantee, do not replay. With one,
+still bound time and attempts and honor
+
+179
+00:15:01,386 --> 00:15:02,241
+cancellation.
+
+180
+00:15:03,417 --> 00:15:09,668
+Time for the assignment. Add another synthetic
+429 scenario with Retry-After
+
+181
+00:15:09,668 --> 00:15:16,578
+followed by success, and one for 401. Test that
+the first waits as instructed before
+
+182
+00:15:16,578 --> 00:15:21,924
+retrying, and the second stops after one attempt
+without a draft.
+
+183
+00:15:26,084 --> 00:15:31,825
+In the solution, use a handler that selects
+responses from a scripted sequence, and
+
+184
+00:15:31,825 --> 00:15:37,843
+controllable time in tests. Assert the call
+count and delay, and check that 401 doesn't
+
+185
+00:15:37,843 --> 00:15:42,961
+enter the retry path. Solution files stay
+separate from the baseline demo.
+
+186
+00:15:44,117 --> 00:15:50,165
+And the bonus challenge: test Retry-After beyond
+the remaining budget and caller
+
+187
+00:15:50,165 --> 00:15:55,987
+cancellation during backoff. Prove that no new
+attempt is sent early or after
+
+188
+00:15:55,987 --> 00:15:56,969
+cancellation.
+
+189
+00:16:01,150 --> 00:16:06,691
+Have the test wait for a signal that retry
+waiting has begun, then advance the test
+
+190
+00:16:06,691 --> 00:16:09,762
+clock to the deadline or request cancellation.
+
+191
+00:16:09,762 --> 00:16:13,034
+Observe the handler call count and final
+outcome.
+
+192
+00:16:13,034 --> 00:16:18,842
+Use a watchdog to prevent a hung test, not as a
+substitute for controlled cancellation.
+
+193
+00:16:20,017 --> 00:16:25,549
+We covered timeout and retry bounds, respecting
+rate limits and cancellation, and
+
+194
+00:16:25,549 --> 00:16:28,076
+replaying POST only when appropriate.
+
+195
+00:16:28,076 --> 00:16:33,241
+Next is structured outputs and validating
+service replies in the same project.
+
+196
+00:16:34,417 --> 00:16:39,064
+If this episode helped you, follow Dev Compass,
+and see you in the next episode.
