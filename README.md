@@ -26,6 +26,7 @@
 | Episode | Topic | Resources |
 | --- | --- | --- |
 | 07 | Build Your First AI-Powered .NET Application | [Code, exercises, subtitles](ai-application-engineering-with-dotnet/EP07-first-ai-powered-dotnet-app/) · [Watch](https://youtu.be/YhybxXt0kgo) |
+| 08 | Resilience: Timeouts, Retries & Rate Limits | [Code, exercises, subtitles](ai-application-engineering-with-dotnet/EP08-resilience-timeouts-retries-rate-limits/) · [Watch](https://youtu.be/rBK6MVbdK48) |
 
 ## Getting started
 
