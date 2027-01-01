@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DevCompass.EP08/DevCompass.EP08.csproj" />
+  <Project Path="DevCompass.EP08.Tests/DevCompass.EP08.Tests.csproj" />
+</Solution>
